@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Platformer Game Rafif</title>
+  <style>
+    body {
+      margin: 0;
+      background: #87CEEB;
+      text-align: center;
+      font-family: Arial;
+      overflow: hidden;
+    }
+
+    h2 {
+      margin-top: 10px;
+    }
+
+    canvas {
+      background: white;
+      display: block;
+      margin: auto;
+      border: 2px solid #333;
+    }
+
+    .controls {
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 15px 20px;
+      font-size: 18px;
+      margin: 5px;
+      border-radius: 10px;
+      border: none;
+      background: #2196F3;
+      color: white;
+    }
+
+    button:active {
+      background: #0b7dda;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>Game Platformer Rafif 🎮</h2>
+<canvas id="gameCanvas" width="500" height="300"></canvas>
+<h3>Skor: <span id="score">0</span></h3>
+
+<div class="controls">
+  <button onclick="moveLeft()">⬅️</button>
+  <button onclick="jump()">⬆️</button>
+  <button onclick="moveRight()">➡️</button>
+</div>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = {
+  x: 50,
+  y: 230,
+  width: 30,
+  height: 30,
+  dy: 0,
+  gravity: 0.6,
+  jumpPower: -12,
+  grounded: true,
+  speed: 5
+};
+
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+let frame = 0;
+
+function spawnObstacle() {
+  let height = 30 + Math.random() * 50;
+  obstacles.push({
+    x: canvas.width,
+    y: canvas.height - height,
+    width: 20,
+    height: height,
+    speed: 4
+  });
+}
+
+function drawPlayer() {
+  ctx.fillStyle = "blue";
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+}
+
+function drawObstacles() {
+  ctx.fillStyle = "red";
+  obstacles.forEach(obs => {
+    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+  });
+}
+
+function collision(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function update() {
+  if (gameOver) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  frame++;
+  score = Math.floor(frame / 10);
+  document.getElementById("score").innerText = score;
+
+  if (frame % 120 === 0) {
+    spawnObstacle();
+  }
+
+  // Gravity
+  player.dy += player.gravity;
+  player.y += player.dy;
+
+  if (player.y >= canvas.height - player.height) {
+    player.y = canvas.height - player.height;
+    player.dy = 0;
+    player.grounded = true;
+  }
+
+  // Move obstacles
+  obstacles.forEach(obs => {
+    obs.x -= obs.speed;
+
+    if (collision(player, obs)) {
+      gameOver = true;
+      setTimeout(() => {
+        alert("Game Over Rafif! Skor kamu: " + score);
+        location.reload();
+      }, 100);
+    }
+  });
+
+  drawPlayer();
+  drawObstacles();
+
+  requestAnimationFrame(update);
+}
+
+// Keyboard control (PC)
+document.addEventListener("keydown", e => {
+  if (e.code === "ArrowLeft") moveLeft();
+  if (e.code === "ArrowRight") moveRight();
+  if (e.code === "Space" || e.code === "ArrowUp") jump();
+});
+
+function moveLeft() {
+  if (player.x > 0) player.x -= player.speed * 3;
+}
+
+function moveRight() {
+  if (player.x < canvas.width - player.width)
+    player.x += player.speed * 3;
+}
+
+function jump() {
+  if (player.grounded) {
+    player.dy = player.jumpPower;
+    player.grounded = false;
+  }
+}
+
+update();
+</script>
+
+</body>
+    </html>
